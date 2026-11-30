@@ -188,12 +188,12 @@ class DrawingMixin:
             return
         c, S = self.canvas, self.S
         lw = max(1, round(1.5 * S))
-        cx = x0 + bw * (0.88 if self.dir > 0 else 0.12)  # 바라보는 쪽 옆으로 비껴서 (눈을 안 가리게)
+        cx = x0 + bw * 0.12  # 늘 화면 왼쪽 옆으로 비껴서 (눈을 안 가리게. 방향이 바뀌어도 왔다 갔다 하지 않게 고정)
         r = bw * 0.5
         top = y0 - r * 0.3  # 머리 위에 살짝 걸치게 (위 여백 안에 들어오도록)
         # 손잡이: 캐노피 가운데에서 어깨까지 내려와 J 모양으로 굽음
         hy = y0 + bh * 0.62
-        hook = 6 * S * (-1 if self.dir > 0 else 1)
+        hook = 6 * S
         c.create_line(cx, top + r * 0.5, cx, hy, fill="#5a3d24", width=round(2.5 * S))
         c.create_line(cx, hy, cx, hy + 4 * S, cx + hook, hy + 6 * S, cx + hook * 1.6, hy + 2 * S,
                       smooth=True, fill="#5a3d24", width=round(2.5 * S), capstyle="round")

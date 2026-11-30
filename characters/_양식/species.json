@@ -26,7 +26,7 @@
   },
 
   "balls": [
-    {"level": 1,  "name": "몬스터볼",   "style": "plain",  "colors": ["#e5322d", null,      "#ff9a92", null]},
+    {"level": 1,  "name": "사파리볼",   "style": "safari", "colors": ["#9cc45a", "#4f7d2e", "#cfe5a8", "#d4b06a"]},
     {"level": 10, "name": "슈퍼볼",     "style": "super",  "colors": ["#2f6fd8", "#e5322d", "#a9c8ff", null]},
     {"level": 20, "name": "하이퍼볼",   "style": "hyper",  "colors": ["#2d2d33", "#ffd23f", "#9a9aab", null]},
     {"level": 30, "name": "마스터볼",   "style": "master", "colors": ["#8e44c6", "#ff8fdc", "#d9b3f5", null]},

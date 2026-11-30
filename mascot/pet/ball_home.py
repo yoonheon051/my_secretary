@@ -131,10 +131,10 @@ class BallHomeMixin:
     PERCH_LIFT = BALL_D - 8  # 볼 위에 설 때 나몰빼미를 올리는 양 (px@100%)
     PERCH_SEC = 0.25         # 볼 위로 오르내리는 데 걸리는 시간
     # 친밀도 레벨이 이 값 이상이면 그 볼 (필요한 레벨, 이름). 단계를 바꾸거나 늘리려면 여기만 고치면 됨
-    BALL_TIERS = ((1, "몬스터볼"), (10, "슈퍼볼"), (20, "하이퍼볼"), (30, "마스터볼"), (40, "프리미어볼"))
+    BALL_TIERS = ((1, "사파리볼"), (10, "슈퍼볼"), (20, "하이퍼볼"), (30, "마스터볼"), (40, "프리미어볼"))
     # 볼마다 (뚜껑 색, 무늬 색, 뚜껑의 반짝임 색, 가운데 띠 색: None 이면 검정)
-    BALL_STYLES = ("plain", "super", "hyper", "master", "plain")  # 포켓몬을 불러오면 그 포켓몬의 볼 설정으로 바뀜
-    BALL_COLORS = (("#e5322d", None, "#ff9a92", None),
+    BALL_STYLES = ("safari", "super", "hyper", "master", "plain")  # 포켓몬을 불러오면 그 포켓몬의 볼 설정으로 바뀜
+    BALL_COLORS = (("#9cc45a", "#4f7d2e", "#cfe5a8", "#d4b06a"),  # 사파리볼: 연두 뚜껑, 진초록 얼룩, 황토 띠
                    ("#2f6fd8", "#e5322d", "#a9c8ff", None),
                    ("#2d2d33", "#ffd23f", "#9a9aab", None),
                    ("#8e44c6", "#ff8fdc", "#d9b3f5", None),
@@ -172,7 +172,8 @@ class BallHomeMixin:
         top_c, mark_c, _shine_c, band_c = self.BALL_COLORS[tier]  # 세 번째(반짝임 색)는 지금 안 씀
         style = self.BALL_STYLES[tier]
         dark, lw = "#1b1b1b", max(1, round(2 * S))
-        low_c = "#e9e9e9" if band_c else "#f5f5f5"  # 아랫부분 색 (프리미어볼은 뚜껑과 구분되게 살짝 회색빛)
+        # 아랫부분 색 (프리미어볼은 뚜껑과 구분되게 살짝 회색빛, 사파리볼은 미색)
+        low_c = "#f3ead0" if style == "safari" else ("#e9e9e9" if band_c else "#f5f5f5")
         w = self.ball_size[0] if w is None else w
         zroom = self.ball_zroom if zroom is None else zroom
         cx, cy = w / 2 + tilt * 0.12 * S, zroom + r
@@ -204,6 +205,10 @@ class BallHomeMixin:
                 band(10, 44, 0.6)
                 band(136, 170, 0.6)
                 band(72, 108, 0.68)
+            elif style == "safari" and mark_c:  # 사파리볼: 연두 뚜껑에 진초록 얼룩
+                for blob in self.safari_blobs():
+                    c.create_polygon(*[q for x, y in blob for q in rot(x * r, -y * r)], smooth=True,
+                                     fill=mark_c, outline="")
             elif style == "master":  # 마스터볼: 보라 뚜껑, 분홍 동그라미 둘과 M
                 for sx in (-1, 1):
                     px, py = rot(sx * 0.62 * r, -0.3 * r)
@@ -235,6 +240,20 @@ class BallHomeMixin:
                               fill="#ffd23f" if i % 2 else "#fff0a0", width=lw)
         for i in range(zstep + 1):  # 자는 동안 볼 위로 올라가는 zZ
             self.draw_z(cx + (8 + i * 7) * S, zroom - 4 * S - i * 7 * S, (6 + i * 2) * S, "#5b6b5d", canvas=c)
+
+    # 사파리볼 뚜껑의 얼룩: (가운데 x, 가운데 y, 크기) — 볼 반지름 기준 비율, 위가 +y. 모양이 매번 같게 고정
+    SAFARI_SPOTS = ((-0.56, 0.36, 0.17), (-0.12, 0.70, 0.14), (0.34, 0.46, 0.19), (0.72, 0.18, 0.11),
+                    (-0.82, 0.12, 0.09), (0.04, 0.22, 0.11))
+    SAFARI_WOBBLE = (1.0, 0.78, 1.12, 0.86, 1.05, 0.72, 1.15, 0.9)
+
+    def safari_blobs(self):
+        """사파리볼 얼룩 다각형들 [[(x, y), ...], ...] (볼 반지름 기준, 위가 +y)"""
+        out = []
+        for i, (bx, by, s) in enumerate(self.SAFARI_SPOTS):
+            n = len(self.SAFARI_WOBBLE)
+            out.append([(bx + s * 1.25 * self.SAFARI_WOBBLE[(k + i) % n] * math.cos(2 * math.pi * k / n),
+                         by + s * 0.9 * self.SAFARI_WOBBLE[(k + i) % n] * math.sin(2 * math.pi * k / n)) for k in range(n)])
+        return out
 
     def draw_open_ball(self, c, cx, cy, r, f, top_c, low_c, dark, lw, sprite=None, band_c=None, mark_c=None, style="plain"):
         """열린 볼: 노트북·캐스터네츠처럼 뒤쪽 경첩을 축으로 뚜껑이 뒤로 젖혀지고, 앞쪽이 벌어져 안쪽이 보임.
@@ -287,6 +306,14 @@ class BallHomeMixin:
             bands = ((12, 44, 0.5), (136, 168, 0.5)) if style == "super" else ((8, 46, 0.42), (134, 172, 0.42), (76, 104, 0.68))
             for a0, a1, inner in bands:
                 mark(arc_pts(rr, a0, a1) + arc_pts(rr * inner, a1, a0), fill=mark_c, outline="")
+        elif style == "safari" and mark_c and f < 0.6:  # 사파리볼의 얼룩 (많이 젖혀지면 윤곽 밖으로 삐져나와서 안 그림)
+            for blob in self.safari_blobs():
+                if any(math.hypot(x, y) > 0.8 for x, y in blob):  # 가장자리 가까운 얼룩은 젖혀진 뚜껑 윤곽 밖으로 삐져나옴
+                    continue
+                pts = [dome_pt(x * r, y * r) for x, y in blob]
+                if all(ok for _, ok in pts):  # 반쯤 넘어간 얼룩은 뚜껑 밖으로 삐져나와 보여서 통째로 뺌
+                    c.create_polygon(*[q for p, _ in pts for q in p], smooth=True, fill=mark_c, outline="")
+            c.create_polygon(*hull(dome), fill="", outline=dark, width=lw)  # 가장자리에 걸친 얼룩 위로 테두리를 다시 그림
         elif style == "master" and mark_c:  # 마스터볼: 분홍 동그라미 둘과 M
             for sx in (-1, 1):
                 mark([(sx * 0.62 * r + 0.2 * r * math.cos(math.radians(a)), 0.3 * r + 0.2 * r * math.sin(math.radians(a)))
