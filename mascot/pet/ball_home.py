@@ -131,17 +131,18 @@ class BallHomeMixin:
     PERCH_LIFT = BALL_D - 8  # 볼 위에 설 때 나몰빼미를 올리는 양 (px@100%)
     PERCH_SEC = 0.25         # 볼 위로 오르내리는 데 걸리는 시간
     # 친밀도 레벨이 이 값 이상이면 그 볼 (필요한 레벨, 이름). 단계를 바꾸거나 늘리려면 여기만 고치면 됨
-    BALL_TIERS = ((1, "사파리볼"), (10, "슈퍼볼"), (20, "하이퍼볼"), (30, "마스터볼"), (40, "프리미어볼"))
+    BALL_TIERS = ((1, "몬스터볼"), (10, "슈퍼볼"), (20, "하이퍼볼"), (30, "마스터볼"), (40, "프리미어볼"), (50, "사파리볼"))
     # 볼마다 (뚜껑 색, 무늬 색, 뚜껑의 반짝임 색, 가운데 띠 색: None 이면 검정)
-    BALL_STYLES = ("safari", "super", "hyper", "master", "plain")  # 포켓몬을 불러오면 그 포켓몬의 볼 설정으로 바뀜
-    BALL_COLORS = (("#9cc45a", "#4f7d2e", "#cfe5a8", "#d4b06a"),  # 사파리볼: 연두 뚜껑, 진초록 얼룩, 황토 띠
+    BALL_STYLES = ("plain", "super", "hyper", "master", "plain", "safari")  # 포켓몬을 불러오면 그 포켓몬의 볼 설정으로 바뀜
+    BALL_COLORS = (("#e5322d", None, "#ff9a92", None),
                    ("#2f6fd8", "#e5322d", "#a9c8ff", None),
                    ("#2d2d33", "#ffd23f", "#9a9aab", None),
                    ("#8e44c6", "#ff8fdc", "#d9b3f5", None),
-                   ("#f6f6f6", None, "#dcdcdc", "#d9382f"))  # 프리미어볼: 온통 흰색에 빨간 띠
+                   ("#f6f6f6", None, "#dcdcdc", "#d9382f"),  # 프리미어볼: 온통 흰색에 빨간 띠
+                   ("#9cc45a", "#4f7d2e", "#cfe5a8", "#d4b06a"))  # 사파리볼: 연두 뚜껑, 진초록 얼룩, 황토 띠
 
     def ball_tier(self, level=None):
-        """지금 친밀도에 맞는 볼 단계 번호 (0=몬스터볼 … 4=프리미어볼)"""
+        """지금 친밀도에 맞는 볼 단계 번호 (0=몬스터볼 … 5=사파리볼)"""
         lv = self.level() if level is None else level
         return max(i for i, (need, _) in enumerate(self.BALL_TIERS) if lv >= need or i == 0)
 
