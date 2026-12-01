@@ -12,7 +12,7 @@ from .constants import CHAR_JSON, CHAR_PNG, HERE, SAVE_JSON, local_setting, reso
 SPECIES_DIR = os.path.join(HERE, "characters")
 ROWLET_ID = "rowlet"
 TARGET_H = 110  # 평소 모습 그림의 기준 높이(px). 이보다 훨씬 큰 그림은 이 높이로 줄여서 씀
-# 볼 단계: 친밀도 레벨이 level 이상이면 그 볼. style: plain / super / hyper / master / safari / level (뚜껑 무늬), colors: 뚜껑 색, 무늬 색, 반짝임 색, 가운데 띠 색(없으면 null)
+# 볼 단계: 친밀도 레벨이 level 이상이면 그 볼. style: plain / super / hyper / master / safari / level / friend (뚜껑 무늬), colors: 뚜껑 색, 무늬 색, 반짝임 색, 가운데 띠 색(없으면 null)
 DEFAULT_BALLS = (
     {"level": 1, "name": "몬스터볼", "style": "plain", "colors": ["#e5322d", None, "#ff9a92", None]},
     {"level": 10, "name": "슈퍼볼", "style": "super", "colors": ["#2f6fd8", "#e5322d", "#a9c8ff", None]},
@@ -21,8 +21,9 @@ DEFAULT_BALLS = (
     {"level": 40, "name": "프리미어볼", "style": "plain", "colors": ["#f6f6f6", None, "#dcdcdc", "#d9382f"]},
     {"level": 50, "name": "사파리볼", "style": "safari", "colors": ["#d9a05a", "#5f7f32", "#8a5a2c", None]},
     {"level": 60, "name": "레벨볼", "style": "level", "colors": ["#26262b", "#ffc933", "#e0352b", None]},
+    {"level": 70, "name": "프렌드볼", "style": "friend", "colors": ["#3f9b4c", "#e2432f", "#a8dca8", None]},
 )
-BALL_STYLES = ("plain", "super", "hyper", "master", "safari", "level")
+BALL_STYLES = ("plain", "super", "hyper", "master", "safari", "level", "friend")
 # 배고픈·자는·뾰로통한 모습은 평소 그림 위에 눈과 입 모양만 바꿔 그림 (그림 파일을 따로 주면 그 그림을 씀)
 #   eyes: open / closed / squint(질끈) / half(반쯤 감김) / happy,  mouth: none / open / frown / flat / smile
 DEFAULT_POSES = {"hungry": {"eyes": "squint", "mouth": "open"},

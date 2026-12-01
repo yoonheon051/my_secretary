@@ -131,19 +131,20 @@ class BallHomeMixin:
     PERCH_LIFT = BALL_D - 8  # 볼 위에 설 때 나몰빼미를 올리는 양 (px@100%)
     PERCH_SEC = 0.25         # 볼 위로 오르내리는 데 걸리는 시간
     # 친밀도 레벨이 이 값 이상이면 그 볼 (필요한 레벨, 이름). 단계를 바꾸거나 늘리려면 여기만 고치면 됨
-    BALL_TIERS = ((1, "몬스터볼"), (10, "슈퍼볼"), (20, "하이퍼볼"), (30, "마스터볼"), (40, "프리미어볼"), (50, "사파리볼"), (60, "레벨볼"))
+    BALL_TIERS = ((1, "몬스터볼"), (10, "슈퍼볼"), (20, "하이퍼볼"), (30, "마스터볼"), (40, "프리미어볼"), (50, "사파리볼"), (60, "레벨볼"), (70, "프렌드볼"))
     # 볼마다 (뚜껑 색, 무늬 색, 뚜껑의 반짝임 색, 가운데 띠 색: None 이면 검정)
-    BALL_STYLES = ("plain", "super", "hyper", "master", "plain", "safari", "level")  # 포켓몬을 불러오면 그 포켓몬의 볼 설정으로 바뀜
+    BALL_STYLES = ("plain", "super", "hyper", "master", "plain", "safari", "level", "friend")  # 포켓몬을 불러오면 그 포켓몬의 볼 설정으로 바뀜
     BALL_COLORS = (("#e5322d", None, "#ff9a92", None),
                    ("#2f6fd8", "#e5322d", "#a9c8ff", None),
                    ("#2d2d33", "#ffd23f", "#9a9aab", None),
                    ("#8e44c6", "#ff8fdc", "#d9b3f5", None),
                    ("#f6f6f6", None, "#dcdcdc", "#d9382f"),  # 프리미어볼: 온통 흰색에 빨간 띠
                    ("#d9a05a", "#5f7f32", "#8a5a2c", None),  # 사파리볼: 황토 뚜껑에 초록·갈색 위장 무늬 (세 번째가 갈색)
-                   ("#26262b", "#ffc933", "#e0352b", None))  # 레벨볼: 검은 윗부분, 노란 아랫부분, 빨간 V (세 번째가 빨강)
+                   ("#26262b", "#ffc933", "#e0352b", None),  # 레벨볼: 검은 윗부분, 노란 아랫부분, 빨간 V (세 번째가 빨강)
+                   ("#3f9b4c", "#e2432f", "#a8dca8", None))  # 프렌드볼: 초록 뚜껑에 빨간 씨앗 다섯
 
     def ball_unlocked(self, level=None):
-        """친밀도 레벨로 얻은 가장 높은 볼 단계 번호 (0=몬스터볼 … 6=레벨볼)"""
+        """친밀도 레벨로 얻은 가장 높은 볼 단계 번호 (0=몬스터볼 … 7=프렌드볼)"""
         lv = self.level() if level is None else level
         return max(i for i, (need, _) in enumerate(self.BALL_TIERS) if lv >= need or i == 0)
 
@@ -231,6 +232,9 @@ class BallHomeMixin:
                                      fill=self.safari_color(col, mark_c, shine_c), outline="")
                 c.create_arc(cx - r, cl - r, cx + r, cl + r, start=tilt, extent=180, style="chord",
                              fill="", outline=dark, width=lw)  # 가장자리에 닿은 무늬 위로 테두리를 다시 그림
+            elif style == "friend" and mark_c:  # 프렌드볼: 초록 뚜껑에 빨간 씨앗 다섯
+                for col, pts in self.friend_spots():
+                    c.create_polygon(*[q for x, y in pts for q in rot(x * r, -y * r)], fill=mark_c, outline="")
             elif style == "level" and mark_c:  # 레벨볼: 검은 뚜껑의 아래쪽이 노란 띠, 위에 빨간 V
                 low = [p for x, y in self.level_band(rr / r) for p in rot(x * r, -y * r)]
                 c.create_polygon(*low, fill=mark_c, outline="")
@@ -309,6 +313,25 @@ class BallHomeMixin:
                                edge * math.sin(math.radians(b0 + (b1 - b0) * i / 8))) for i in range(9)]
         return arc(a0, 180 - a0) if top else arc(0, a0) + arc(180 - a0, 180)
 
+    # 프렌드볼 뚜껑 무늬: 빨간 씨앗 5개를 같은 간격(30°마다)으로, 뾰족한 끝이 볼 가운데를 향하게. 위가 +y
+    FRIEND_ANGLES = (30, 60, 90, 120, 150)  # 볼 가운데에서 본 씨앗의 방향 (오른쪽이 0°)
+    FRIEND_DIST = 0.62                      # 볼 가운데에서 씨앗 가운데까지 (볼 반지름 기준)
+    FRIEND_SEED = (0.19, 0.12)              # 씨앗의 반 길이, 반 너비
+
+    def friend_spots(self):
+        """프렌드볼 씨앗 [(0, [(x, y), ...]), ...] (볼 반지름 기준, 위가 +y). 물방울 모양, 뾰족한 끝이 가운데 쪽"""
+        out, (hl, hw), n = [], self.FRIEND_SEED, 24
+        for deg in self.FRIEND_ANGLES:
+            ox, oy = math.cos(math.radians(deg)), math.sin(math.radians(deg))  # 바깥 방향
+            bx, by = ox * self.FRIEND_DIST, oy * self.FRIEND_DIST
+            pts = []
+            for k in range(n):
+                t = 2 * math.pi * k / n
+                u, v = hl * math.cos(t), hw * math.sin(t) * abs(math.sin(t / 2)) ** 1.2  # t=0 이 뾰족한 끝
+                pts.append((bx - u * ox - v * oy, by - u * oy + v * ox))  # 뾰족한 끝(u>0)을 안쪽으로
+            out.append((0, pts))
+        return out
+
     def safari_color(self, col, mark_c, shine_c):
         return (mark_c, shine_c or mark_c, self.SAFARI_DOT)[col]
 
@@ -370,6 +393,14 @@ class BallHomeMixin:
                     c.create_polygon(*[q for p, _ in pts for q in p], smooth=True,
                                      fill=self.safari_color(col, mark_c, shine_c), outline="")
             c.create_polygon(*hull(dome), fill="", outline=dark, width=lw)  # 가장자리에 걸친 얼룩 위로 테두리를 다시 그림
+        elif style == "friend" and mark_c and f < 0.6:  # 프렌드볼 무늬 (많이 젖혀지면 윤곽 밖으로 삐져나와서 안 그림)
+            for col, spot in self.friend_spots():
+                if any(math.hypot(x, y) > 0.86 for x, y in spot):  # 가장자리 가까운 무늬는 젖혀진 뚜껑 밖으로 삐져나옴
+                    continue
+                pts = [dome_pt(x * r, y * r) for x, y in spot]
+                if all(ok for _, ok in pts):
+                    c.create_polygon(*[q for p, _ in pts for q in p], fill=mark_c, outline="")
+            c.create_polygon(*hull(dome), fill="", outline=dark, width=lw)
         elif style == "level" and mark_c:  # 레벨볼: 노란 뚜껑 위쪽의 검은 부분과 빨간 V
             mark([(x * r, y * r) for x, y in self.level_band(rr / r * 0.97, top=True)], fill=top_c, outline="")
             # 젖혀지면 V 끝이 뚜껑 윤곽 밖으로 삐져나와서, 아래 꼭짓점 쪽으로 조금 줄여서 그림

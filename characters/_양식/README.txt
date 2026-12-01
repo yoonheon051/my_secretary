@@ -62,7 +62,7 @@
 4) 볼 단계  ─  "balls"  (포켓몬마다 달라요)
    - "level": 친밀도 레벨이 이 값 이상이면 그 볼. 맨 처음 볼의 레벨은 1.
    - "name": 볼 이름
-   - "style": 뚜껑 무늬. plain 없음 / super 양옆 띠 / hyper 띠 셋 / master 동그라미 둘과 M / safari 위장 얼룩 무늬 / level 위는 검정·아래는 노랑에 빨간 V
+   - "style": 뚜껑 무늬. plain 없음 / super 양옆 띠 / hyper 띠 셋 / master 동그라미 둘과 M / safari 위장 얼룩 무늬 / level 위는 검정·아래는 노랑에 빨간 V / friend 빨간 씨앗 다섯 (끝이 가운데를 향함)
    - "colors": [뚜껑 색, 무늬 색, (safari: 두 번째 얼룩 색, level: V 색, 나머지는 안 씀), 가운데 띠 색]   (없으면 null)
      (level 은 뚜껑 색이 윗부분, 무늬 색이 아래 띠)
    볼 개수는 마음대로 늘리거나 줄일 수 있어요.
