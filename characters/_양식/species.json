@@ -31,6 +31,7 @@
     {"level": 20, "name": "하이퍼볼",   "style": "hyper",  "colors": ["#2d2d33", "#ffd23f", "#9a9aab", null]},
     {"level": 30, "name": "마스터볼",   "style": "master", "colors": ["#8e44c6", "#ff8fdc", "#d9b3f5", null]},
     {"level": 40, "name": "프리미어볼", "style": "plain",  "colors": ["#f6f6f6", null,      "#dcdcdc", "#d9382f"]},
-    {"level": 50, "name": "사파리볼",   "style": "safari", "colors": ["#9cc45a", "#4f7d2e", "#cfe5a8", "#d4b06a"]}
+    {"level": 50, "name": "사파리볼",   "style": "safari", "colors": ["#d9a05a", "#5f7f32", "#8a5a2c", null]},
+    {"level": 60, "name": "레벨볼",     "style": "level",  "colors": ["#26262b", "#ffc933", "#e0352b", null]}
   ]
 }

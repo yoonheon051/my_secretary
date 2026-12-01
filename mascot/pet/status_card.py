@@ -114,50 +114,73 @@ class StatusCardMixin:
             self.status_win = self.card_size = self.card_ball = None
 
     def toggle_ball_preview(self):
-        """상태 카드의 'Lv · 볼 이름' 배지를 누르면 지금 볼과 다음에 바뀔 볼을 보여 주고, 다시 누르면 접음"""
+        """상태 카드의 'Lv · 볼 이름' 배지를 누르면 모든 볼을 보여 주고 (얻은 볼은 눌러서 고름), 다시 누르면 접음"""
         if self.status_win is None or not self.has_ball:  # 볼이 없는 캐릭터는 보여 줄 볼이 없음
             return
         if self.card_ball is not None:
             self.card_ball.destroy()
             self.card_ball = None
         else:
-            S, BG, TX, SUB = self.S, self.CARD_BG, self.CARD_TEXT, self.CARD_SUB
-            small = ("Malgun Gothic", 9)
-            box = self.card_ball = tk.Frame(self.card_head.master, bg=UI_HOVER, padx=int(10 * S), pady=int(8 * S))
-            box.pack(fill="x", pady=(8, 0), after=self.card_head)
-            cur = self.ball_tier()
-            nxt = cur + 1 if cur + 1 < len(self.BALL_TIERS) else None
-            row = tk.Frame(box, bg=UI_HOVER)
-            row.pack()
-            d = int(52 * S)
+            self.build_ball_picker()
+        self.place_status()
 
-            def show(col, tier, title):
-                cell = tk.Frame(row, bg=UI_HOVER)
-                cell.grid(row=0, column=col, padx=int(8 * S))
-                cv = tk.Canvas(cell, width=d + 8, height=d + 8, bg=UI_HOVER, highlightthickness=0, bd=0)
-                cv.pack()
-                self.draw_ball(canvas=cv, tier=tier, r=d / 2, w=d + 8, zroom=4)
-                tk.Label(cell, text=title, font=small, bg=UI_HOVER, fg=TX).pack()
-                tk.Label(cell, text=self.BALL_TIERS[tier][1], font=("Malgun Gothic", 9, "bold"), bg=UI_HOVER,
-                         fg=TX).pack()
-            show(0, cur, "지금")
-            if nxt is not None:
-                tk.Label(row, text="▶", font=small, bg=UI_HOVER, fg=SUB).grid(row=0, column=1)
-                show(2, nxt, f"Lv.{self.BALL_TIERS[nxt][0]} 에서")
-            self.card_ball_note = tk.Label(box, font=small, bg=UI_HOVER, fg=SUB)
-            self.card_ball_note.pack(pady=(6, 0))
-            self.update_ball_note()
+    def build_ball_picker(self):
+        """볼 고르기 칸: 얻은 볼은 눌러서 바꾸고 (지금 볼은 테두리), 아직 못 얻은 볼은 흐리게 '?' 와 필요한 레벨"""
+        S, TX, SUB = self.S, self.CARD_TEXT, self.CARD_SUB
+        small = ("Malgun Gothic", 8)
+        box = self.card_ball = tk.Frame(self.card_head.master, bg=UI_HOVER, padx=int(8 * S), pady=int(8 * S))
+        box.pack(fill="x", pady=(8, 0), after=self.card_head)
+        grid = tk.Frame(box, bg=UI_HOVER)
+        grid.pack()
+        cur, top, d = self.ball_tier(), self.ball_unlocked(), int(34 * S)
+        self.card_ball_top = top
+        per_row = 4
+        for i, (need, name) in enumerate(self.BALL_TIERS):
+            sel = i == cur
+            cell = tk.Frame(grid, bg=UI_HOVER, highlightthickness=2 if sel else 0, highlightbackground=TX,
+                            padx=int(2 * S), pady=int(2 * S))
+            cell.grid(row=i // per_row, column=i % per_row, padx=int(3 * S), pady=int(3 * S))
+            cv = tk.Canvas(cell, width=d + 6, height=d + 6, bg=UI_HOVER, highlightthickness=0, bd=0)
+            cv.pack()
+            if i <= top:
+                self.draw_ball(canvas=cv, tier=i, r=d / 2, w=d + 6, zroom=3)
+                label = tk.Label(cell, text=name, font=small + (("bold",) if sel else ()), bg=UI_HOVER, fg=TX)
+                label.pack()
+                for wdg in (cell, cv, label):
+                    wdg.config(cursor="hand2")
+                    wdg.bind("<Button-1>", lambda e, i=i: self.choose_ball(i))
+            else:  # 아직 못 얻은 볼
+                cv.create_oval(3, 3, d + 3, d + 3, fill="#d8d8d8", outline="#b5b5b5", width=2)
+                cv.create_text(d / 2 + 3, d / 2 + 3, text="?", font=("Malgun Gothic", 12, "bold"), fill="#9a9a9a")
+                tk.Label(cell, text=f"Lv.{need}", font=small, bg=UI_HOVER, fg=SUB).pack()
+        self.card_ball_note = tk.Label(box, font=("Malgun Gothic", 9), bg=UI_HOVER, fg=SUB)
+        self.card_ball_note.pack(pady=(6, 0))
+        self.update_ball_note()
+
+    def choose_ball(self, tier):
+        self.pick_ball(tier)
+        if self.card_ball is not None:  # 고른 볼에 테두리가 가도록 다시 그림
+            self.card_ball.destroy()
+            self.build_ball_picker()
+        self.refresh_status(force=True)
         self.place_status()
 
     def update_ball_note(self):
         if self.card_ball is None:
             return
-        nxt = self.ball_tier() + 1
+        if self.ball_unlocked() != getattr(self, "card_ball_top", None):  # 그사이 새 볼을 얻으면 칸을 다시 그림
+            self.card_ball.destroy()
+            self.build_ball_picker()
+            self.place_status()
+            return
+        nxt = self.ball_unlocked() + 1
         if nxt >= len(self.BALL_TIERS):
-            text = "이게 마지막 볼이에요!"
+            text = "볼을 모두 모았어요!"
         else:
             need = (self.BALL_TIERS[nxt][0] - 1) * 10 - self.affection
-            text = f"친밀도 {max(1, math.ceil(need))} 더 올리면 바뀌어요"
+            text = f"친밀도 {max(1, math.ceil(need))} 더 올리면 {self.BALL_TIERS[nxt][1]}을 얻어요"
+        if nxt > 1:
+            text = "얻은 볼을 눌러서 골라요 · " + text
         self.card_ball_note.config(text=text)
 
     def place_status(self, resized=True):

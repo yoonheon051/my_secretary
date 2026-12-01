@@ -46,6 +46,7 @@ class CollectionMixin:
         self.species_id, self.species = sid, sp
         cur = self.pets.get(sid) or {"full": 80.0, "mood": 80.0, "affection": 0.0}
         self.full, self.mood, self.affection = cur["full"], cur["mood"], cur.get("affection", 0.0)
+        self.ball_pick = cur.get("ball")
         self.load_character()
         self.set_travel_room(False)
         self.canvas.config(width=self.W, height=self.H)

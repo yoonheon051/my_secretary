@@ -13,6 +13,7 @@ class TamagotchiMixin:
     # ---------- 다마고치 ----------
     def load_pet(self):
         self.full, self.mood, self.affection = 80.0, 80.0, 0.0
+        self.ball_pick = None  # 상태 카드에서 고른 볼 단계 (None 이면 얻은 볼 중 가장 높은 볼)
         self.brief_seen = None  # 마지막으로 연 오전 브리핑 메일 UID (다시 켜도 또 알리지 않게)
         self.brief_auto_saved = True  # 오전 브리핑이 오면 클릭 없이 바로 열기
         self.brief_app_saved = True   # 브리핑을 전용 창(Chrome 앱 모드)으로 열기
@@ -35,6 +36,7 @@ class TamagotchiMixin:
             self.full = max(min(cur["full"], 15), cur["full"] - away * FULL_DECAY)
             self.mood = max(min(cur["mood"], 15), cur["mood"] - away * MOOD_DECAY)
             self.affection = cur.get("affection", 0.0)
+            self.ball_pick = cur.get("ball")
             self.brief_seen = d.get("brief_seen")
             self.brief_auto_saved = d.get("brief_auto", True)
             self.brief_app_saved = d.get("brief_in_app", True)
@@ -48,7 +50,8 @@ class TamagotchiMixin:
 
     def save_pet(self):
         try:
-            self.pets[self.species_id] = {"full": self.full, "mood": self.mood, "affection": self.affection}
+            self.pets[self.species_id] = {"full": self.full, "mood": self.mood, "affection": self.affection,
+                                         "ball": self.ball_pick}
             with open(SAVE_JSON, "w", encoding="utf-8") as fp:
                 json.dump({"species": self.species_id, "pets": self.pets,
                            "full": self.full, "mood": self.mood, "affection": self.affection,
@@ -73,8 +76,9 @@ class TamagotchiMixin:
         if mood > 0 or affection > 0:
             self.heart_until = time.time() + 1.2
         if self.level() > before:
-            old_t, new_t = self.ball_tier(before), self.ball_tier()
-            if new_t != old_t and self.has_ball:  # 볼 단계가 오름: 빛줄기와 함께 새 볼로
+            old_t, new_t = self.ball_tier(), self.ball_unlocked()
+            if new_t != self.ball_unlocked(before) and self.has_ball:  # 새 볼을 얻음: 빛줄기와 함께 새 볼로
+                self.ball_pick = None  # 골라 둔 볼이 있어도 새로 얻은 볼로 바꿔 줌 (상태 카드에서 다시 고를 수 있음)
                 self.say(f"친밀도가 Lv.{self.level()}이 됐어요!\n"
                          f"{self.BALL_TIERS[old_t][1]}이 {self.BALL_TIERS[new_t][1]}로 바뀌었어요!", 8)
                 if self.ball_fx is None:
