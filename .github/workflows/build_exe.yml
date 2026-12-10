@@ -37,7 +37,7 @@ jobs:
           name: my_secretary-exe
           path: dist/my_secretary.exe
 
-      - name: 'app' 릴리스에 올리기
+      - name: "'app' 릴리스에 올리기"
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
