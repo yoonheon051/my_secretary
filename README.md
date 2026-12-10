@@ -1,6 +1,8 @@
 # my_secretary
 
-Windows 바탕화면 위를 돌아다니는 마스코트 비서예요. 걷고, 날고, 자고, 배고파하면서 일정·할 일·메일·날씨를 말풍선으로 알려 줘요. 파이썬 `tkinter`만 쓰고, 외부 서비스 연결은 모두 선택이에요.
+Windows 바탕화면 위를 돌아다니는 마스코트 비서예요. 걷고, 날고, 자고, 배고파하면서 일정·할 일·메일·날씨를 말풍선으로 알려 줘요. 외부 서비스 연결은 모두 선택이에요.
+
+**C# / WPF 판(`my_secretary.exe`)이 새로 생겼어요.** Python 설치 없이 exe 하나로 돌고, 캐릭터 가장자리가 매끄럽게(픽셀마다 투명도) 보여요. 기능·저장 파일(`data` 폴더, `save.json`, 암호화된 토큰)은 Python 판과 같아서 그대로 이어서 쓸 수 있어요. Python 판(`secretary.py`)은 C# 판이 충분히 확인될 때까지 같이 남겨 둬요. 둘은 동시에 켜지지 않아요.
 
 > 개인 프로젝트예요. 누구나 내려받아 쓸 수 있어요. 다만 캐릭터 그림은 저작권 때문에 이 저장소에 **들어 있지 않아서**, 실행하려면 그림 파일 한 장을 직접 넣어야 해요. [시작하기](#시작하기)부터 따라 하세요.
 
@@ -83,8 +85,9 @@ flowchart LR
 
 ## 실행 환경
 
-- Windows 10/11, Python 3 (tkinter 포함. python.org 설치 프로그램에는 들어 있어요). Python 3.14에서 만들고 시험했어요. 다른 버전은 확인하지 않았어요.
-- 외부 파이썬 패키지는 없어요(표준 라이브러리만 사용). `pip install`이 필요 없어요.
+- Windows 10/11.
+- **C# 판 (권장)**: 설치할 것 없음. `my_secretary.exe` 하나로 돌아요 (.NET 포함, 약 70MB).
+- **Python 판 (예전 방식)**: Python 3 (tkinter 포함). Python 3.14에서 만들고 시험했어요. 외부 파이썬 패키지는 없어요.
 
 ## 시작하기
 
@@ -94,15 +97,14 @@ flowchart LR
      ```
      git clone https://github.com/yoonheon051/my_secretary.git
      ```
-2. **Python 설치**: [python.org](https://www.python.org/downloads/)에서 Python 3를 설치해요. 설치 화면에서 **Add python.exe to PATH**를 꼭 체크하세요.
-3. **캐릭터 그림 넣기**: 배경이 투명한 PNG 한 장을 `character.png`라는 이름으로 `characters\rowlet` 폴더에 넣어요(폴더가 없으면 만들어요). 자세한 건 [캐릭터 그림](#캐릭터-그림).
-   - **이 파일이 없으면 시작하자마자 오류로 꺼져요.** (직접 확인했어요.)
+2. **캐릭터 그림 넣기**: 배경이 투명한 PNG 한 장을 `character.png`라는 이름으로 `characters\rowlet` 폴더에 넣어요(폴더가 없으면 만들어요). 자세한 건 [캐릭터 그림](#캐릭터-그림).
+   - **이 파일이 없으면 켜지지 않아요.** (C# 판은 어디에 넣어야 하는지 알려 주는 창을 띄우고 꺼져요.)
    - 이 한 장만 있어도 실행돼요. 다른 모습(자는 모습, 배고픈 모습 등)은 선택이에요.
-4. **실행**: `run_secretary.bat`을 더블클릭해요. 또는 폴더에서 아래처럼 실행해요.
-   ```
-   pythonw secretary.py
-   ```
-5. 이미 켜져 있으면 또 켜지지 않아요.
+3. **실행 (C# 판)**: [`app` 릴리스](../../releases/tag/app)에서 `my_secretary.exe`를 받아 **1번에서 받은 폴더(`characters` 폴더가 있는 곳)** 에 두고 더블클릭해요.
+   - exe 는 자기가 있는 폴더부터 위로 올라가며 `characters`·`data` 폴더를 찾아요. 다른 곳에 두려면 `my_secretary.exe --root <프로젝트 폴더>` 로 실행해요.
+   - 직접 빌드하려면 .NET 8 SDK 를 설치하고 `dotnet publish app/MySecretary.csproj -c Release -o .` 을 실행해요.
+4. **실행 (Python 판)**: [python.org](https://www.python.org/downloads/)에서 Python 3를 설치하고(**Add python.exe to PATH** 체크) `run_secretary.bat`을 더블클릭해요. 또는 `pythonw secretary.py`.
+5. 이미 켜져 있으면 또 켜지지 않아요 (C# 판과 Python 판 사이에서도).
 
 > **처음 켜고 바로 확인하세요**: 18:30 이후 자리를 비우면 PC가 자동으로 꺼지는 기능이 **기본으로 켜져 있어요.** 원하지 않으면 마스코트를 우클릭해서 `설정·기타` 메뉴의 "18:30 이후 자리를 비우면 PC 자동 종료"를 꺼 주세요.
 
@@ -118,7 +120,7 @@ flowchart LR
 | `character_sleep.png`, `character_hungry.png`, `character_grumpy.png` | 자는 모습, 배고픈 모습, 뾰로통한 모습 (선택) |
 | `character.json` | 눈·입 좌표 등 설정 (선택) |
 
-- 파일 형식은 PNG예요(tkinter가 읽는 형식이에요). JPG는 안 돼요.
+- 파일 형식은 PNG예요. JPG는 안 돼요.
 - 처음에는 아무 PNG 한 장으로 시험해 봐도 돼요. 투명 배경에 둥근 그림만 있어도 돌아가요(그렇게 시험했어요).
 - 눈 깜빡임 같은 표정 효과는 `character.json`에 눈 위치를 적어야 그림 위에 덧그려져요.
 
@@ -157,7 +159,12 @@ flowchart LR
 ## 폴더 구조
 
 ```
-secretary.py            시작 파일 (파일 구성 안내가 맨 위에 있어요)
+app/                    C# / WPF 판 (MySecretary.csproj). 파일 이름은 Python 판 조각 이름을 따랐어요
+  Pet/*.cs              마스코트 동작 (mascot/pet/*.py 와 1:1)
+  Services/*.cs         Google 캘린더, Notion, Gmail(MailKit), Slack, 날씨·공휴일
+  Painter.cs            tkinter Canvas 처럼 쓰는 그리기 판 (픽셀마다 투명도)
+.github/workflows/build_exe.yml  app/ 가 바뀌면 my_secretary.exe 를 빌드해 'app' 릴리스에 올림
+secretary.py            Python 판 시작 파일 (파일 구성 안내가 맨 위에 있어요)
 run_secretary.bat       Windows 실행 파일
 claude_hook.py          Claude Code 작업 상태를 앱에 알리는 훅
 settings_local.example.py  내 설정 예시
@@ -177,5 +184,5 @@ data/                   토큰·저장·휴일·오류 기록 (자동으로 생�
 - 개인 업무 환경에 맞춰 만든 프로젝트라서 Notion 데이터베이스 항목 이름(예: 일정·일일업무 DB의 속성 이름)이 다르면 그대로는 동작하지 않을 수 있어요.
 - 18:30 이후 자동 종료는 **켜 둔 상태가 기본값**이에요. 처음 켜면 우클릭 메뉴(`설정·기타`)에서 끌 수 있어요. 마우스·키보드 입력이 10분 없을 때만 동작하고, 3분 예고 뒤에 꺼져요. 그 사이 마우스를 움직이면 취소돼요.
 - 처음 켜면 공휴일 정보를 받으려고 인터넷에 접속해서 `data/holidays.json`을 만들어요.
-- Claude Code 작업 상태를 보려면 `~/.claude/settings.json`의 훅에서 `pythonw claude_hook.py <이벤트>`를 부르게 해요. 상태 파일은 OneDrive 동기화를 피하려고 `%LOCALAPPDATA%\my_secretary`에 저장돼요.
+- Claude Code 작업 상태를 보려면 `~/.claude/settings.json`의 훅에서 `my_secretary.exe --claude-hook <이벤트>`(C# 판) 또는 `pythonw claude_hook.py <이벤트>`(Python 판)를 부르게 해요. 둘 다 같은 상태 파일을 써서 어느 쪽으로 켜도 보여요. 상태 파일은 OneDrive 동기화를 피하려고 `%LOCALAPPDATA%\my_secretary`에 저장돼요.
 - 문제가 생기면 `data` 폴더의 `error.log`를 확인하세요.

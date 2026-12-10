@@ -34,3 +34,8 @@ __pycache__/
 settings_local.py
 
 watchface/
+
+# ---- C# 판 빌드 결과 ----
+app/bin/
+app/obj/
+/my_secretary.exe
