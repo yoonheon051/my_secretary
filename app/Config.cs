@@ -88,22 +88,28 @@ namespace MySecretary
 
         static Dictionary<string, string> LoadLocal()
         {
-            var d = new Dictionary<string, string>();
             foreach (var name in new[] { "settings_local.py", "settings_local.example.py" })
             {
                 string path = Path.Combine(HERE, name);
-                if (!File.Exists(path))
+                if (File.Exists(path))
+                    return ParseLocal(File.ReadAllLines(path));
+            }
+            return new Dictionary<string, string>();
+        }
+
+        /// 'NAME = "값"' / 'NAME = 값  # 설명' 줄들 → 이름별 값 (주석·빈 줄·그 밖의 줄은 건너뜀)
+        internal static Dictionary<string, string> ParseLocal(IEnumerable<string> lines)
+        {
+            // 정규식은 여기서 만듦: 정적 필드로 두면 _LOCAL 초기화 때 아직 null 일 수 있음
+            var re = new Regex(@"^\s*([A-Za-z_]\w*)\s*=\s*(?:""((?:[^""\\]|\\.)*)""|'((?:[^'\\]|\\.)*)'|([^#\s]+))");
+            var d = new Dictionary<string, string>();
+            foreach (var line in lines)
+            {
+                var m = re.Match(line);
+                if (!m.Success)
                     continue;
-                var re = new Regex(@"^\s*([A-Za-z_]\w*)\s*=\s*(?:""((?:[^""\\]|\\.)*)""|'((?:[^'\\]|\\.)*)'|([^#\s]+))");
-                foreach (var line in File.ReadAllLines(path))
-                {
-                    var m = re.Match(line);
-                    if (!m.Success)
-                        continue;
-                    string v = m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Success ? m.Groups[3].Value : m.Groups[4].Value;
-                    d[m.Groups[1].Value] = Regex.Unescape(v);
-                }
-                return d;
+                string v = m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Success ? m.Groups[3].Value : m.Groups[4].Value;
+                d[m.Groups[1].Value] = Regex.Unescape(v);
             }
             return d;
         }

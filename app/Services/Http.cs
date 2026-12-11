@@ -123,9 +123,9 @@ namespace MySecretary
                         continue;
                     }
                     var got = Http.ParseQuery(q);
-                    if (got.Count == 0)
+                    if (!got.ContainsKey("code") && !got.ContainsKey("error"))
                     {
-                        Write(stream, "404 Not Found", "");  // 파비콘 등
+                        Write(stream, "404 Not Found", "");  // 파비콘 등 (OAuth 결과인 code·error 가 올 때까지 계속 기다림)
                         continue;
                     }
                     string msg = page(got);

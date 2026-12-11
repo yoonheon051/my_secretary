@@ -1,29 +1,13 @@
 @echo off
-rem Desktop mascot launcher: finds a windowless Python (pythonw) on this PC and starts the mascot.
+rem Desktop mascot launcher: starts my_secretary.exe (C# / WPF) from this folder.
 cd /d "%~dp0"
 
-rem 1) Python installed with uv
-set "UVPY=%APPDATA%\uv\python\cpython-3.14-windows-x86_64-none\pythonw.exe"
-if exist "%UVPY%" (
-    start "" "%UVPY%" "%~dp0secretary.py" %*
+if exist "%~dp0my_secretary.exe" (
+    start "" "%~dp0my_secretary.exe" %*
     exit /b
 )
 
-rem 2) python.org installer: Python launcher
-where pyw >nul 2>nul
-if not errorlevel 1 (
-    start "" pyw "%~dp0secretary.py" %*
-    exit /b
-)
-
-rem 3) pythonw on PATH
-where pythonw >nul 2>nul
-if not errorlevel 1 (
-    start "" pythonw "%~dp0secretary.py" %*
-    exit /b
-)
-
-echo Python 3 was not found on this PC.
-echo Install it from https://www.python.org/downloads/ and run this file again.
-echo (Check "Add python.exe to PATH" during installation.)
+echo my_secretary.exe was not found in this folder.
+echo Download it from https://github.com/yoonheon051/my_secretary/releases/tag/app
+echo and put it next to this file (the folder that has "characters").
 pause

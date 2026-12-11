@@ -39,3 +39,6 @@ watchface/
 app/bin/
 app/obj/
 /my_secretary.exe
+tests/*/bin/
+tests/*/obj/
+/dist/

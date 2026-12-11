@@ -73,7 +73,7 @@ namespace MySecretary
                 using var stdin = Console.OpenStandardInput();
                 using var ms = new MemoryStream();
                 stdin.CopyTo(ms);
-                string text = Encoding.UTF8.GetString(ms.ToArray());
+                string text = Encoding.UTF8.GetString(ms.ToArray()).TrimStart('﻿');  // 앞에 BOM 이 붙어 와도 읽게
                 data = (string.IsNullOrWhiteSpace(text) ? null : JsonNode.Parse(text) as JsonObject) ?? new JsonObject();
             }
             catch (Exception e)
@@ -81,11 +81,20 @@ namespace MySecretary
                 Log("stdin-error", evt, T.Cut(e.Message, 80));
                 data = new JsonObject();
             }
+            string sid0 = J.Str(data, "session_id") ?? "";
+            Log(evt, T.Cut(sid0, 8), Path.GetFileName((J.Str(data, "cwd") ?? "").TrimEnd('\\', '/')));
+            var next = Apply(J.ReadFile(STATUS), evt, data, T.Now());
+            if (next != null)
+                Save(next);
+        }
+
+        /// 지금 상태 + 훅 이벤트 → 새 상태 (파일을 건드리지 않음). 다시 쓸 필요가 없으면 null
+        internal static JsonObject Apply(JsonObject st, string evt, JsonObject data, double now)
+        {
+            st ??= new JsonObject();
+            data ??= new JsonObject();
             string sid = J.Str(data, "session_id") is string s && s.Length > 0 ? s : "unknown";
             string cwd = J.Str(data, "cwd") ?? "";
-            double now = T.Now();
-            Log(evt, T.Cut(sid, 8), Path.GetFileName(cwd.TrimEnd('\\', '/')));
-            var st = J.ReadFile(STATUS) ?? new JsonObject();
             var sessions = new JsonObject();
             foreach (var kv in J.Obj(st, "sessions") ?? new JsonObject())
                 if (now - J.Num(kv.Value, "t", 0) < STALE_SEC)
@@ -96,7 +105,7 @@ namespace MySecretary
             {
                 var cur = sessions[sid];
                 if (cur != null && J.Str(cur, "state") == "working" && now - J.Num(cur, "t", 0) < 60)
-                    return;  // 이미 작업 중으로 적혀 있으면 다시 쓰지 않음 (도구를 쓸 때마다 불리므로)
+                    return null;  // 이미 작업 중으로 적혀 있으면 다시 쓰지 않음 (도구를 쓸 때마다 불리므로)
                 sessions[sid] = new JsonObject { ["state"] = "working", ["t"] = now, ["cwd"] = cwd };
             }
             else if (evt is "Stop" or "SessionEnd")
@@ -119,13 +128,13 @@ namespace MySecretary
             }
             else
             {
-                return;
+                return null;
             }
-            Save(new JsonObject
+            return new JsonObject
             {
                 ["sessions"] = sessions,
                 ["events"] = new JsonArray(events.Skip(Math.Max(0, events.Count - KEEP_EVENTS)).ToArray()),
-            });
+            };
         }
     }
 }
