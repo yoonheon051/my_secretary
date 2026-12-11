@@ -20,7 +20,12 @@ namespace MySecretary
             [95] = "뇌우", [96] = "우박을 동반한 뇌우", [99] = "우박을 동반한 뇌우",
         };
 
-        static double At(JsonArray a, int i) => a[i] is JsonValue v && v.TryGetValue<double>(out var d) ? d : 0;
+        /// 예보 값 하나. 비어 있으면(null) 예외: 0도로 잘못 알려 주지 않고 '날씨를 받아오지 못했어요'로 (Python 판과 같게)
+        static double At(JsonArray a, int i)
+            => a[i] is JsonValue v && v.TryGetValue<double>(out var d) ? d : throw new Exception("예보 값이 비어 있음");
+
+        /// 비 올 확률처럼 비어 있으면 0 으로 봐도 되는 값
+        static double AtOr0(JsonArray a, int i) => a[i] is JsonValue v && v.TryGetValue<double>(out var d) ? d : 0;
 
         /// Open-Meteo 응답에서 퇴근길(18~19시) 멘트와 우산 필요 여부
         public static (string msg, bool rain) CommuteWeather(JsonNode data)
@@ -33,7 +38,7 @@ namespace MySecretary
             var temps = idx.Select(i => At(J.Arr(h, "temperature_2m"), i)).ToList();
             var feels = idx.Select(i => At(J.Arr(h, "apparent_temperature"), i)).ToList();
             var codes = idx.Select(i => (int)At(J.Arr(h, "weather_code"), i)).ToList();
-            var probs = idx.Select(i => (int)At(J.Arr(h, "precipitation_probability"), i)).ToList();
+            var probs = idx.Select(i => (int)AtOr0(J.Arr(h, "precipitation_probability"), i)).ToList();
             int code = codes.Max();
             string desc = WMO_KO.TryGetValue(code, out var dsc) ? dsc : "알 수 없음";
             long t0 = (long)Math.Round(temps[0], MidpointRounding.ToEven), t1 = (long)Math.Round(temps[^1], MidpointRounding.ToEven);

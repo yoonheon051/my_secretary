@@ -1,19 +1,22 @@
 # C# 판 나몰빼미(my_secretary.exe)를 빌드해서 'app' 릴리스에 올림
 # - .NET 설치 없이 exe 하나로 돌게 (self-contained, single file)
 # - app/ 가 바뀌면 다시 빌드, Actions 탭에서 직접 돌릴 수도 있음
+# - 빌드 전에 단위 시험(tests/)을 돌림. PR 에서는 시험·빌드만 하고 릴리스는 건드리지 않음
 name: build exe
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["app/**", ".github/workflows/build_exe.yml"]
+    paths: ["app/**", "tests/**", ".github/workflows/build_exe.yml"]
+  pull_request:
+    paths: ["app/**", "tests/**", ".github/workflows/build_exe.yml"]
 
 permissions:
   contents: write
 
 concurrency:
-  group: build-exe
+  group: build-exe-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,6 +28,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+
+      - name: 단위 시험
+        shell: pwsh
+        run: dotnet test tests/MySecretary.Tests -c Release
 
       - name: 빌드
         shell: pwsh
@@ -38,6 +45,7 @@ jobs:
           path: dist/my_secretary.exe
 
       - name: "'app' 릴리스에 올리기"
+        if: github.event_name != 'pull_request'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
